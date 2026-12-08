@@ -8,6 +8,7 @@ import org.example.Modelo.Solicitante;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,5 +64,149 @@ public class OrdenJardineriaDAO {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+    public void Insertar(OrdenJardineria orden) {
+        String sqlOrden = "INSERT INTO OrdenJardineria (codigo, descripcion, cantidadVisitas, estado, codigoSolicitante) " +
+                "VALUES (?, ?, ?, ?, ?)";
+
+        String sqlPoda = "INSERT INTO Poda (codigoOrden, plantas, altura) VALUES (?, ?, ?)";
+
+        String sqlRiego = "INSERT INTO Riego (codigoOrden, sistema, sector) VALUES (?, ?, ?)";
+
+        try {
+            cone.setAutoCommit(false);
+
+            try (PreparedStatement pstm = cone.prepareStatement(sqlOrden)) {
+
+                pstm.setString(1, orden.getCodigo());
+                pstm.setString(2, orden.getDescripcion());
+                pstm.setInt(3, orden.getCantidadVisitas());
+                pstm.setString(4, orden.getEstado());
+                pstm.setString(5, orden.getSolicitante().getCodigo());
+
+                pstm.executeUpdate();
+            }
+
+            if (orden instanceof Poda) {
+                Poda poda = (Poda) orden;
+
+                try (PreparedStatement pstm = cone.prepareStatement(sqlPoda)) {
+                    pstm.setString(1, poda.getCodigo());
+                    pstm.setInt(2, poda.getPlantas());
+                    pstm.setString(3, poda.getAltura());
+
+                    pstm.executeUpdate();
+                }
+
+            } else if (orden instanceof Riego) {
+                Riego riego = (Riego) orden;
+
+                try (PreparedStatement pstm = cone.prepareStatement(sqlRiego)) {
+                    pstm.setString(1, riego.getCodigo());
+                    pstm.setString(2, riego.getSistema());
+                    pstm.setString(3, riego.getSector());
+
+                    pstm.executeUpdate();
+                }
+
+            } else {
+                throw new IllegalArgumentException("Tipo de orden no válido");
+            }
+
+            cone.commit();
+
+        } catch (Exception e) {
+            try {
+                cone.rollback();
+            } catch (Exception ex) {
+                throw new RuntimeException("Error");
+            }
+
+            throw new RuntimeException("Error al insertar la orden");
+
+        } finally {
+            try {
+                cone.setAutoCommit(true);
+            } catch (Exception e) {
+                throw new RuntimeException("Error al restaurar la conexión", e);
+            }
+        }
+    }
+    public void eliminar(String codigo){
+        String sql ="DELETE FROM OrdenJardineria WHERE codigo=?";
+        try (PreparedStatement pstm = cone.prepareStatement(sql)){
+            pstm.setString(1,codigo);
+            pstm.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    public  void actualizar(OrdenJardineria orden){
+
+        if (orden.getEstado().equals("finalizada")){throw new IllegalArgumentException("una orden finalizada no se puede actualizar");}
+        String sqlOrden = "UPDATE OrdenJardineria SET  descripcion=?, cantidadVisitas=?, estado=?, codigoSolicitante=? " +
+                " WHERE codigo=?";
+
+        String sqlPoda = "UPDATE Poda SET  plantas=?, altura=? WHERE codigoOrden=?";
+
+        String sqlRiego = "UPDATE Riego SET  sistema=?, sector=? WHERE codigoOrden=?";
+
+        try {
+            cone.setAutoCommit(false);
+
+            try (PreparedStatement pstm = cone.prepareStatement(sqlOrden)) {
+                pstm.setString(1, orden.getDescripcion());
+                pstm.setInt(2, orden.getCantidadVisitas());
+                pstm.setString(3, orden.getEstado());
+                pstm.setString(4, orden.getSolicitante().getCodigo());
+                pstm.setString(5,orden.getCodigo());
+
+                pstm.executeUpdate();
+            }
+
+            if (orden instanceof Poda) {
+                Poda poda = (Poda) orden;
+
+                try (PreparedStatement pstm = cone.prepareStatement(sqlPoda)) {
+                    pstm.setInt(1, poda.getPlantas());
+                    pstm.setString(2, poda.getAltura());
+                    pstm.setString(3,poda.getCodigo());
+                    pstm.executeUpdate();
+                }
+
+            } else if (orden instanceof Riego) {
+                Riego riego = (Riego) orden;
+
+                try (PreparedStatement pstm = cone.prepareStatement(sqlRiego)) {
+                    pstm.setString(1, riego.getSistema());
+                    pstm.setString(2, riego.getSector());
+                    pstm.setString(3, riego.getCodigo());
+                    pstm.executeUpdate();
+                }
+
+            } else {
+                throw new IllegalArgumentException("Tipo de orden no válido");
+            }
+
+            cone.commit();
+
+        } catch (Exception e) {
+            try {
+                cone.rollback();
+            } catch (Exception ex) {
+                throw new RuntimeException("Error");
+            }
+
+            throw new RuntimeException("Error al actualizae la orden");
+
+        } finally {
+            try {
+                cone.setAutoCommit(true);
+            } catch (Exception e) {
+                throw new RuntimeException("Error al restaurar la conexión", e);
+            }
+        }
+
     }
 }
