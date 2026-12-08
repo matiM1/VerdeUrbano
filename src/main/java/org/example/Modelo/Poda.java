@@ -4,8 +4,8 @@ public class Poda extends  OrdenJardineria implements resumible{
     private int plantas;
     private String altura;
 
-    public Poda(String codigo, String descripcion, int cantidadVisitas, Solicitante solicitante,int plantas, String altura) {
-        super(codigo, descripcion, cantidadVisitas, solicitante);
+    public Poda(String codigo, String descripcion, int cantidadVisitas,String estado, Solicitante solicitante,int plantas, String altura) {
+        super(codigo, descripcion, cantidadVisitas,estado, solicitante);
         setPlantas(plantas);
         setAltura(altura);
     }

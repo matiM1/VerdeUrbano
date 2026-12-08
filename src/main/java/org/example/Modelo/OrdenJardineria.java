@@ -8,11 +8,11 @@ public abstract class OrdenJardineria {
     private Solicitante solicitante;
 
 
-    public OrdenJardineria(String codigo, String descripcion, int cantidadVisitas, Solicitante solicitante) {
+    public OrdenJardineria(String codigo, String descripcion, int cantidadVisitas,String estado, Solicitante solicitante) {
         setCodigo(codigo);
         setDescripcion(descripcion);
         setCantidadVisitas(cantidadVisitas);
-        this.estado = "pendiente";
+        setEstado(estado);
         setSolicitante(solicitante);
 
     }
@@ -52,7 +52,7 @@ public abstract class OrdenJardineria {
     }
 
     private  void setEstado(String estado) {
-        if (estado.equals("enProceso")||estado.equals("finalizada")){this.estado = estado;}else {throw new IllegalArgumentException("estado esta mal ingresado");}
+        if (estado.equals("enProceso")||estado.equals("finalizada")){this.estado = estado;}else {this.estado = "pendiente";}
 
     }
 

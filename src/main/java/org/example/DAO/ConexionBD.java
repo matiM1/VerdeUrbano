@@ -9,7 +9,10 @@ public class ConexionBD {
     private static final String USER = "root";
     private static final String PASSWORD = "";
 
-    public Connection getConexion(){
+    public ConexionBD() {
+    }
+
+    public static Connection getConexion(){
         try {
             return DriverManager.getConnection(URL,USER,PASSWORD);
         } catch (SQLException e) {

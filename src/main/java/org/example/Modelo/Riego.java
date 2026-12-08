@@ -4,8 +4,8 @@ public class Riego extends OrdenJardineria implements resumible{
     private String sistema;
     private String sector;
 
-    public Riego(String codigo, String descripcion, int cantidadVisitas, Solicitante solicitante, String sistema, String sector) {
-        super(codigo, descripcion, cantidadVisitas, solicitante);
+    public Riego(String codigo, String descripcion, int cantidadVisitas,String estado, Solicitante solicitante, String sistema, String sector) {
+        super(codigo, descripcion, cantidadVisitas,estado, solicitante);
         setSistema(sistema);
         setSector(sector);
 
