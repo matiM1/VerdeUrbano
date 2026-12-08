@@ -27,12 +27,12 @@ public class Poda extends  OrdenJardineria implements resumible{
     }
 
     public void setAltura(String altura) {
-        if (altura.equals("baja") || altura.equals("alta")){this.altura = altura;} else {throw new IllegalArgumentException("la altura debe ser baja o alta");}
+        if (altura != null && (altura.equals("baja") || altura.equals("alta"))){this.altura = altura;} else {throw new IllegalArgumentException("la altura debe ser baja o alta");}
 
     }
 
     @Override
-    public int CalcularValor() {
+    public int calcularValor() {
         if (getAltura().equals("baja")){
             return getCantidadVisitas()*getPlantas()*50;
         } else {
@@ -42,6 +42,6 @@ public class Poda extends  OrdenJardineria implements resumible{
 
     @Override
     public String obtenerResumen() {
-        return "Plantas: "+getPlantas()+" Altura: "+getAltura()+" Cantidad de visitas: "+getCantidadVisitas();
+        return "descripcion: "+getDescripcion()+" Plantas: "+getPlantas()+" Altura: "+getAltura()+" Cantidad de visitas: "+getCantidadVisitas();
     }
 }

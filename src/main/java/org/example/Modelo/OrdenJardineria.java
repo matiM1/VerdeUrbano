@@ -64,9 +64,9 @@ public abstract class OrdenJardineria {
         if (solicitante!=null){this.solicitante = solicitante;}else {throw new IllegalArgumentException("el solicitante no puede estar vacio");}
     }
 
-    private void AvanzarEstado(){
-        if(getEstado().equals("pendiente")){setEstado("enProceso");} else if (getEstado().equals("enProceso")) {setEstado("finalizada");}
+    public void AvanzarEstado(){
+        if(getEstado().equals("pendiente")){setEstado("enProceso");} else if (getEstado().equals("enProceso")) {setEstado("finalizada");}else {throw new IllegalArgumentException("La orden ya esta finalizada");}
     }
 
-    public abstract int CalcularValor();
+    public abstract int calcularValor();
 }
