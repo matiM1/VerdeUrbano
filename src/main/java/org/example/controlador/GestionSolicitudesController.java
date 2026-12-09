@@ -5,6 +5,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -13,12 +16,15 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import org.example.dao.OrdenJardineriaDAO;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import org.example.Modelo.OrdenJardineria;
 import org.example.Modelo.Poda;
 import org.example.Modelo.Riego;
 import org.example.Modelo.Solicitante;
+import org.example.dao.OrdenJardineriaDAO;
 
+import java.net.URL;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
@@ -162,7 +168,7 @@ public class GestionSolicitudesController {
     @FXML
     private void onRegistrar() {
         lblEstado.setText("");
-        mostrarInfo("Registrar solicitud", "La ventana secundaria de registro se conectará en el siguiente paso.");
+        abrirFormularioOrden(null, "Registrar Solicitud");
     }
 
     @FXML
@@ -173,7 +179,7 @@ public class GestionSolicitudesController {
             mostrarAdvertencia("Sin selección", "Debes seleccionar una solicitud de la tabla para editarla.");
             return;
         }
-        mostrarInfo("Editar solicitud", "Editando orden: " + seleccionada.getCodigo());
+        abrirFormularioOrden(seleccionada, "Editar Solicitud — " + seleccionada.getCodigo());
     }
 
     @FXML
@@ -199,6 +205,39 @@ public class GestionSolicitudesController {
             } catch (Exception e) {
                 mostrarError("Error al eliminar", "No se pudo eliminar la solicitud: " + e.getMessage());
             }
+        }
+    }
+
+    private void abrirFormularioOrden(OrdenJardineria ordenEditar, String tituloVentana) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/org/example/verdeurbano/registro-orden.fxml")
+            );
+            Parent root = loader.load();
+
+            RegistroOrdenController controller = loader.getController();
+            controller.setOnGuardadoExitoso(this::cargarSolicitudesDesdeBD);
+            if (ordenEditar != null) {
+                controller.prepararEdicion(ordenEditar);
+            }
+
+            Stage modal = new Stage();
+            modal.setTitle(tituloVentana);
+            modal.initModality(Modality.APPLICATION_MODAL);
+            if (tblSolicitudes.getScene() != null && tblSolicitudes.getScene().getWindow() != null) {
+                modal.initOwner(tblSolicitudes.getScene().getWindow());
+            }
+
+            Scene scene = new Scene(root);
+            URL cssUrl = getClass().getResource("/org/example/verdeurbano/estilos.css");
+            if (cssUrl != null) {
+                scene.getStylesheets().add(cssUrl.toExternalForm());
+            }
+
+            modal.setScene(scene);
+            modal.showAndWait();
+        } catch (Exception e) {
+            mostrarError("Error al abrir formulario", "No se pudo abrir registro-orden.fxml: " + e.getMessage());
         }
     }
 
@@ -245,14 +284,6 @@ public class GestionSolicitudesController {
 
     private void mostrarAdvertencia(String titulo, String mensaje) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle(titulo);
-        alert.setHeaderText(null);
-        alert.setContentText(mensaje);
-        alert.showAndWait();
-    }
-
-    private void mostrarInfo(String titulo, String mensaje) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(titulo);
         alert.setHeaderText(null);
         alert.setContentText(mensaje);

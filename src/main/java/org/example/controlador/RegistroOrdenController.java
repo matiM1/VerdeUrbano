@@ -2,16 +2,21 @@ package org.example.controlador;
 
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleGroup;
 import javafx.stage.Stage;
-import org.example.dao.OrdenJardineriaDAO;
 import org.example.Modelo.OrdenJardineria;
 import org.example.Modelo.Poda;
 import org.example.Modelo.Riego;
 import org.example.Modelo.Solicitante;
+import org.example.dao.OrdenJardineriaDAO;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class RegistroOrdenController {
 
@@ -28,7 +33,19 @@ public class RegistroOrdenController {
     private ComboBox<String> cmbEstado;
 
     @FXML
-    private ComboBox<Solicitante> cmbSolicitante;
+    private ComboBox<String> cmbTipoOrden;
+
+    @FXML
+    private ToggleGroup grupoSolicitante;
+
+    @FXML
+    private RadioButton rbSolicitanteExistente;
+
+    @FXML
+    private RadioButton rbSolicitanteNuevo;
+
+    @FXML
+    private ComboBox<Solicitante> cmbSolicitanteExistente;
 
     @FXML
     private TextField txtCodigoSolicitante;
@@ -38,9 +55,6 @@ public class RegistroOrdenController {
 
     @FXML
     private TextField txtCorreoSolicitante;
-
-    @FXML
-    private ComboBox<String> cmbTipoOrden;
 
     @FXML
     private Label lblCampo1;
@@ -55,213 +69,298 @@ public class RegistroOrdenController {
     private TextField txtCampo2;
 
     @FXML
-    private Label lblError;
+    private Label lblMensajeError;
+
+    @FXML
+    private Button btnCancelar;
+
+    @FXML
+    private Button btnGuardar;
 
     private final OrdenJardineriaDAO ordenDAO = new OrdenJardineriaDAO();
-    private OrdenJardineria ordenCreada;
-    private Runnable onGuardarCallback;
+    private OrdenJardineria ordenEnEdicion;
+    private Runnable onGuardadoExitoso;
 
     @FXML
     public void initialize() {
-        if (cmbEstado != null) {
-            cmbEstado.setItems(FXCollections.observableArrayList(
-                    "pendiente", "enProceso", "finalizada"
-            ));
-            cmbEstado.getSelectionModel().select("pendiente");
-        }
+        cmbEstado.setItems(FXCollections.observableArrayList("Pendiente", "En proceso", "Finalizada"));
+        cmbEstado.getSelectionModel().selectFirst();
 
-        if (cmbTipoOrden != null) {
-            cmbTipoOrden.setItems(FXCollections.observableArrayList("Poda", "Riego"));
-            cmbTipoOrden.getSelectionModel().select("Poda");
-        }
+        cmbTipoOrden.setItems(FXCollections.observableArrayList("Poda", "Riego"));
+        cmbTipoOrden.getSelectionModel().selectFirst();
 
-        if (lblError != null) {
-            lblError.setText("");
-        }
+        cmbTipoOrden.valueProperty().addListener((obs, oldVal, newVal) -> configurarCamposPorTipo(newVal));
 
-        actualizarCamposPorTipo();
-    }
-
-    public void setOnGuardarCallback(Runnable onGuardarCallback) {
-        this.onGuardarCallback = onGuardarCallback;
-    }
-
-    public OrdenJardineria getOrdenCreada() {
-        return ordenCreada;
-    }
-
-    @FXML
-    private void onCambiarTipoOrden() {
-        actualizarCamposPorTipo();
-    }
-
-    private void actualizarCamposPorTipo() {
-        String tipo = cmbTipoOrden != null ? cmbTipoOrden.getValue() : "Poda";
-        if ("Riego".equalsIgnoreCase(tipo)) {
-            if (lblCampo1 != null) lblCampo1.setText("Sistema:");
-            if (txtCampo1 != null) {
-                txtCampo1.setPromptText("goteo o aspersion");
-                txtCampo1.setDisable(false);
-            }
-            if (lblCampo2 != null) lblCampo2.setText("Sector:");
-            if (txtCampo2 != null) {
-                txtCampo2.setPromptText("interior o exterior");
-                txtCampo2.setDisable(false);
-            }
+        if (grupoSolicitante != null) {
+            grupoSolicitante.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> actualizarModoSolicitante());
         } else {
-            if (lblCampo1 != null) lblCampo1.setText("Plantas:");
-            if (txtCampo1 != null) {
-                txtCampo1.setPromptText("Cantidad de plantas (1-500)");
-                txtCampo1.setDisable(false);
+            rbSolicitanteExistente.selectedProperty().addListener((obs, oldVal, newVal) -> actualizarModoSolicitante());
+            rbSolicitanteNuevo.selectedProperty().addListener((obs, oldVal, newVal) -> actualizarModoSolicitante());
+        }
+
+        cargarSolicitantesDesdeOrdenes();
+        configurarCamposPorTipo(cmbTipoOrden.getValue());
+        actualizarModoSolicitante();
+    }
+
+    public void setOnGuardadoExitoso(Runnable onGuardadoExitoso) {
+        this.onGuardadoExitoso = onGuardadoExitoso;
+    }
+
+    public void prepararEdicion(OrdenJardineria orden) {
+        this.ordenEnEdicion = orden;
+        if (orden == null) {
+            return;
+        }
+
+        txtCodigo.setText(seguro(orden.getCodigo()));
+        txtCodigo.setDisable(true);
+        txtCodigo.setEditable(false);
+
+        if (txtDescripcion != null) {
+            txtDescripcion.setText(seguro(orden.getDescripcion()));
+        }
+        if (txtCantidadVisitas != null) {
+            txtCantidadVisitas.setText(String.valueOf(orden.getCantidadVisitas()));
+        }
+        if (orden.getEstado() != null) {
+            cmbEstado.setValue(normalizarEstado(orden.getEstado()));
+        }
+
+        if (orden instanceof Poda poda) {
+            cmbTipoOrden.setValue("Poda");
+            configurarCamposPorTipo("Poda");
+            txtCampo1.setText(String.valueOf(poda.getPlantas()));
+            txtCampo2.setText(seguro(poda.getAltura()));
+        } else if (orden instanceof Riego riego) {
+            cmbTipoOrden.setValue("Riego");
+            configurarCamposPorTipo("Riego");
+            txtCampo1.setText(seguro(riego.getSistema()));
+            txtCampo2.setText(seguro(riego.getSector()));
+        }
+
+        if (orden.getSolicitante() != null) {
+            rbSolicitanteNuevo.setSelected(true);
+            actualizarModoSolicitante();
+            if (txtCodigoSolicitante != null) {
+                txtCodigoSolicitante.setText(seguro(orden.getSolicitante().getCodigo()));
             }
-            if (lblCampo2 != null) lblCampo2.setText("Altura:");
-            if (txtCampo2 != null) {
-                txtCampo2.setPromptText("baja o alta");
-                txtCampo2.setDisable(false);
+            if (txtNombreSolicitante != null) {
+                txtNombreSolicitante.setText(seguro(orden.getSolicitante().getNombre()));
+            }
+            if (txtCorreoSolicitante != null) {
+                txtCorreoSolicitante.setText(seguro(orden.getSolicitante().getCorreo()));
             }
         }
+    }
+
+    private void configurarCamposPorTipo(String tipo) {
+        lblMensajeError.setText("");
+        if ("Riego".equalsIgnoreCase(tipo)) {
+            lblCampo1.setText("Sistema (goteo / aspersion):");
+            txtCampo1.setPromptText("goteo o aspersion");
+            txtCampo1.setDisable(false);
+
+            lblCampo2.setText("Sector (interior / exterior):");
+            txtCampo2.setPromptText("interior o exterior");
+            txtCampo2.setDisable(false);
+        } else {
+            lblCampo1.setText("Plantas (1 - 500):");
+            txtCampo1.setPromptText("Ej: 10");
+            txtCampo1.setDisable(false);
+
+            lblCampo2.setText("Altura (baja / alta):");
+            txtCampo2.setPromptText("baja o alta");
+            txtCampo2.setDisable(false);
+        }
+    }
+
+    private void actualizarModoSolicitante() {
+        boolean usarExistente = rbSolicitanteExistente != null && rbSolicitanteExistente.isSelected();
+        if (cmbSolicitanteExistente != null) {
+            cmbSolicitanteExistente.setDisable(!usarExistente);
+        }
+
+        boolean bloquearNuevo = usarExistente;
+        if (txtCodigoSolicitante != null) txtCodigoSolicitante.setDisable(bloquearNuevo);
+        if (txtNombreSolicitante != null) txtNombreSolicitante.setDisable(bloquearNuevo);
+        if (txtCorreoSolicitante != null) txtCorreoSolicitante.setDisable(bloquearNuevo);
+
+        if (usarExistente && cmbSolicitanteExistente != null) {
+            Solicitante sel = cmbSolicitanteExistente.getValue();
+            if (sel != null) {
+                rellenarCamposSolicitante(sel);
+            }
+        }
+    }
+
+    private void rellenarCamposSolicitante(Solicitante sel) {
+        if (txtCodigoSolicitante != null) txtCodigoSolicitante.setText(seguro(sel.getCodigo()));
+        if (txtNombreSolicitante != null) txtNombreSolicitante.setText(seguro(sel.getNombre()));
+        if (txtCorreoSolicitante != null) txtCorreoSolicitante.setText(seguro(sel.getCorreo()));
+    }
+
+    private void cargarSolicitantesDesdeOrdenes() {
+        if (cmbSolicitanteExistente == null) {
+            return;
+        }
+        List<Solicitante> encontrados = new ArrayList<>();
+        try {
+            List<OrdenJardineria> ordenes = ordenDAO.Listar();
+            for (OrdenJardineria o : ordenes) {
+                if (o.getSolicitante() != null && o.getSolicitante().getCodigo() != null) {
+                    boolean yaExiste = encontrados.stream()
+                            .anyMatch(s -> s.getCodigo() != null
+                                    && s.getCodigo().equalsIgnoreCase(o.getSolicitante().getCodigo()));
+                    if (!yaExiste) {
+                        encontrados.add(o.getSolicitante());
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        cmbSolicitanteExistente.setItems(FXCollections.observableArrayList(encontrados));
+        cmbSolicitanteExistente.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && rbSolicitanteExistente != null && rbSolicitanteExistente.isSelected()) {
+                rellenarCamposSolicitante(newVal);
+            }
+        });
     }
 
     @FXML
     private void onGuardar() {
-        limpiarError();
+        lblMensajeError.setText("");
 
         String codigo = textoSeguro(txtCodigo);
         String descripcion = textoSeguro(txtDescripcion);
-        String visitasTexto = textoSeguro(txtCantidadVisitas);
-        String estado = cmbEstado != null && cmbEstado.getValue() != null ? cmbEstado.getValue() : "pendiente";
-        String tipo = cmbTipoOrden != null ? cmbTipoOrden.getValue() : null;
+        String estado = cmbEstado.getValue();
+        String tipo = cmbTipoOrden.getValue();
 
         if (codigo.isEmpty()) {
-            mostrarError("Debes ingresar el código de la orden.");
+            lblMensajeError.setText("Debe ingresar un código de orden.");
             return;
         }
         if (descripcion.isEmpty()) {
-            mostrarError("Debes ingresar una descripción.");
+            lblMensajeError.setText("Debe ingresar una descripción.");
             return;
         }
-        if (visitasTexto.isEmpty()) {
-            mostrarError("Debes ingresar la cantidad de visitas.");
+        if (estado == null || estado.isBlank()) {
+            lblMensajeError.setText("Debe seleccionar un estado.");
             return;
         }
         if (tipo == null || tipo.isBlank()) {
-            mostrarError("Debes seleccionar el tipo de orden (Poda o Riego).");
+            lblMensajeError.setText("Debe seleccionar un tipo de orden.");
             return;
         }
 
-        Solicitante solicitante = obtenerSolicitanteFormulario();
+        int cantidadVisitas;
+        try {
+            cantidadVisitas = Integer.parseInt(textoSeguro(txtCantidadVisitas));
+            if (cantidadVisitas <= 0) {
+                lblMensajeError.setText("La cantidad de visitas debe ser mayor que 0.");
+                return;
+            }
+        } catch (NumberFormatException e) {
+            lblMensajeError.setText("Ingrese una cantidad de visitas numérica válida.");
+            return;
+        }
+
+        Solicitante solicitante = obtenerSolicitanteValidado();
         if (solicitante == null) {
             return;
         }
 
-        String campo1 = textoSeguro(txtCampo1);
-        String campo2 = textoSeguro(txtCampo2);
-
-        if (campo1.isEmpty() || campo2.isEmpty()) {
-            mostrarError("Debes completar ambos campos específicos de " + tipo + ".");
+        OrdenJardineria ordenConstruida;
+        try {
+            if ("Poda".equalsIgnoreCase(tipo)) {
+                if (txtCampo1.isDisabled() || txtCampo2.isDisabled()) {
+                    lblMensajeError.setText("Los campos de Poda están deshabilitados.");
+                    return;
+                }
+                int plantas = Integer.parseInt(textoSeguro(txtCampo1));
+                String altura = textoSeguro(txtCampo2);
+                ordenConstruida = new Poda(codigo, descripcion, cantidadVisitas, estado, solicitante, plantas, altura);
+            } else if ("Riego".equalsIgnoreCase(tipo)) {
+                if (txtCampo1.isDisabled() || txtCampo2.isDisabled()) {
+                    lblMensajeError.setText("Los campos de Riego están deshabilitados.");
+                    return;
+                }
+                String sistema = textoSeguro(txtCampo1);
+                String sector = textoSeguro(txtCampo2);
+                ordenConstruida = new Riego(codigo, descripcion, cantidadVisitas, estado, solicitante, sistema, sector);
+            } else {
+                lblMensajeError.setText("Tipo de orden no válido.");
+                return;
+            }
+        } catch (NumberFormatException e) {
+            lblMensajeError.setText("El número de plantas debe ser un entero válido.");
+            return;
+        } catch (IllegalArgumentException e) {
+            lblMensajeError.setText(e.getMessage());
             return;
         }
 
         try {
-            int cantidadVisitas = Integer.parseInt(visitasTexto);
-            if (cantidadVisitas <= 0) {
-                mostrarError("La cantidad de visitas debe ser mayor a 0.");
-                return;
-            }
-
-            OrdenJardineria nuevaOrden;
-            if ("Poda".equalsIgnoreCase(tipo)) {
-                int cantidadPlantas = Integer.parseInt(campo1);
-                nuevaOrden = new Poda(
-                        codigo,
-                        descripcion,
-                        cantidadVisitas,
-                        estado,
-                        solicitante,
-                        cantidadPlantas,
-                        campo2.toLowerCase()
-                );
+            if (ordenEnEdicion == null) {
+                ordenDAO.Insertar(ordenConstruida);
             } else {
-                nuevaOrden = new Riego(
-                        codigo,
-                        descripcion,
-                        cantidadVisitas,
-                        estado,
-                        solicitante,
-                        campo1.toLowerCase(),
-                        campo2.toLowerCase()
-                );
+                ordenDAO.actualizar(ordenConstruida);
             }
 
-            ordenDAO.Insertar(nuevaOrden);
-            this.ordenCreada = nuevaOrden;
-
-            if (onGuardarCallback != null) {
-                onGuardarCallback.run();
+            if (onGuardadoExitoso != null) {
+                onGuardadoExitoso.run();
             }
-
             cerrarVentana();
-        } catch (NumberFormatException e) {
-            mostrarError("Revisa que visitas y plantas sean números enteros válidos.");
-        } catch (IllegalArgumentException e) {
-            mostrarError(e.getMessage());
         } catch (Exception e) {
-            mostrarError("Error al guardar la orden: " + e.getMessage());
+            lblMensajeError.setText("Error al guardar en base de datos: " + e.getMessage());
         }
-    }
-
-    private Solicitante obtenerSolicitanteFormulario() {
-        Solicitante seleccionado = cmbSolicitante != null ? cmbSolicitante.getValue() : null;
-        if (seleccionado != null) {
-            return seleccionado;
-        }
-
-        String codSol = textoSeguro(txtCodigoSolicitante);
-        String nomSol = textoSeguro(txtNombreSolicitante);
-        String corSol = textoSeguro(txtCorreoSolicitante);
-
-        if (codSol.isEmpty() || nomSol.isEmpty()) {
-            mostrarError("Selecciona un solicitante o ingresa al menos código y nombre de uno nuevo.");
-            return null;
-        }
-
-        return new Solicitante(codSol, nomSol, corSol);
     }
 
     @FXML
-    private void onVolver() {
+    private void onCancelar() {
         cerrarVentana();
     }
 
+    private Solicitante obtenerSolicitanteValidado() {
+        if (rbSolicitanteExistente != null && rbSolicitanteExistente.isSelected()) {
+            Solicitante seleccionado = cmbSolicitanteExistente != null ? cmbSolicitanteExistente.getValue() : null;
+            if (seleccionado == null) {
+                lblMensajeError.setText("Seleccione un solicitante existente o elija 'Solicitante nuevo'.");
+                return null;
+            }
+            return seleccionado;
+        }
+
+        String codigoSol = (txtCodigoSolicitante != null && !txtCodigoSolicitante.isDisabled()) ? textoSeguro(txtCodigoSolicitante) : "";
+        String nombreSol = (txtNombreSolicitante != null && !txtNombreSolicitante.isDisabled()) ? textoSeguro(txtNombreSolicitante) : "";
+        String correoSol = (txtCorreoSolicitante != null && !txtCorreoSolicitante.isDisabled()) ? textoSeguro(txtCorreoSolicitante) : "";
+
+        if (codigoSol.isEmpty() || nombreSol.isEmpty() || correoSol.isEmpty()) {
+            lblMensajeError.setText("Complete código, nombre y correo del solicitante.");
+            return null;
+        }
+        return new Solicitante(codigoSol, nombreSol, correoSol);
+    }
+
+    private String textoSeguro(TextField campo) {
+        return (campo == null || campo.getText() == null) ? "" : campo.getText().trim();
+    }
+
+    private String normalizarEstado(String estado) {
+        return switch (estado) {
+            case "pendiente", "Pendiente" -> "Pendiente";
+            case "enProceso", "En proceso", "En Proceso" -> "En proceso";
+            case "finalizada", "Finalizada" -> "Finalizada";
+            default -> estado;
+        };
+    }
+
+    private String seguro(String valor) {
+        return valor == null ? "" : valor;
+    }
+
     private void cerrarVentana() {
-        if (txtCodigo != null && txtCodigo.getScene() != null) {
-            Stage stage = (Stage) txtCodigo.getScene().getWindow();
-            stage.close();
-        }
-    }
-
-    private String textoSeguro(TextField field) {
-        if (field == null || field.getText() == null) {
-            return "";
-        }
-        return field.getText().trim();
-    }
-
-    private void mostrarError(String mensaje) {
-        if (lblError != null) {
-            lblError.setText(mensaje);
-        } else {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Validación");
-            alert.setHeaderText(null);
-            alert.setContentText(mensaje);
-            alert.showAndWait();
-        }
-    }
-
-    private void limpiarError() {
-        if (lblError != null) {
-            lblError.setText("");
-        }
+        Stage stage = (Stage) btnCancelar.getScene().getWindow();
+        stage.close();
     }
 }

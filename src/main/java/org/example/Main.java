@@ -1,24 +1,27 @@
 package org.example;
+
 import javafx.application.Application;
-import javafx.stage.Stage;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
+import javafx.stage.Stage;
 
-public class Main extends Application{
+import java.io.IOException;
 
+public class Main extends Application {
 
-        @Override
-        public void start(Stage primaryStage) {
-            Label mensaje = new Label("VerdeUrbano funcionando");
+    @Override
+    public void start(Stage primaryStage) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(
+                Main.class.getResource("/org/example/verdeurbano/gestion-solicitudes.fxml")
+        );
+        Scene escena = new Scene(fxmlLoader.load(), 960, 620);
 
-            Scene escena = new Scene(mensaje, 600, 400);
-
-            primaryStage.setTitle("VerdeUrbano");
-            primaryStage.setScene(escena);
-            primaryStage.show();
-        }
-
-        public static void main(String[] args) {
-            launch(args);
-        }
+        primaryStage.setTitle("VerdeUrbano — Gestión de Solicitudes");
+        primaryStage.setScene(escena);
+        primaryStage.show();
     }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
