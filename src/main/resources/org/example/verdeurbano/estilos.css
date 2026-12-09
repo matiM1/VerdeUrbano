@@ -1,0 +1,121 @@
+.root-pane {
+    -fx-background-color: #f4f7f5;
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.header-banner {
+    -fx-background-color: #265338;
+}
+
+.header-title {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.search-input {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 5px;
+    -fx-padding: 8px 12px;
+    -fx-font-size: 13px;
+}
+
+.filter-combo {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 5px;
+    -fx-padding: 3px 6px;
+    -fx-font-size: 13px;
+}
+
+.solicitudes-table {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #d6dfd9;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.solicitudes-table .column-header-background {
+    -fx-background-color: #eef3f0;
+    -fx-border-color: transparent transparent #d6dfd9 transparent;
+}
+
+.solicitudes-table .column-header .label {
+    -fx-text-fill: #243329;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.solicitudes-table .table-cell {
+    -fx-padding: 10px 12px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #2c3530;
+}
+
+.badge-pendiente {
+    -fx-background-color: #fff3cd;
+    -fx-background-radius: 10px;
+    -fx-text-fill: #946200;
+    -fx-font-weight: bold;
+    -fx-padding: 4px 10px;
+}
+
+.badge-proceso {
+    -fx-background-color: #e3f0fb;
+    -fx-background-radius: 10px;
+    -fx-text-fill: #1b6ca8;
+    -fx-font-weight: bold;
+    -fx-padding: 4px 10px;
+}
+
+.badge-finalizada {
+    -fx-background-color: #e8ecef;
+    -fx-background-radius: 10px;
+    -fx-text-fill: #546069;
+    -fx-font-weight: bold;
+    -fx-padding: 4px 10px;
+}
+
+.btn-registrar {
+    -fx-background-color: #2f7d4e;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5px;
+    -fx-padding: 8px 18px;
+    -fx-cursor: hand;
+}
+
+.btn-registrar:hover {
+    -fx-background-color: #25663f;
+}
+
+.btn-editar {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #2c3530;
+    -fx-border-color: #cfd8d2;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 8px 16px;
+    -fx-cursor: hand;
+}
+
+.btn-editar:hover {
+    -fx-background-color: #e9efec;
+}
+
+.btn-eliminar {
+    -fx-background-color: #e5534b;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5px;
+    -fx-padding: 8px 18px;
+    -fx-cursor: hand;
+}
+
+.btn-eliminar:hover {
+    -fx-background-color: #c94139;
+}
+
+.status-label {
+    -fx-text-fill: #265338;
+    -fx-font-size: 12px;
+}
