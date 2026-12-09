@@ -1,9 +1,10 @@
-package org.example.DAO;
+package org.example.dao;
 
 import org.example.Modelo.OrdenJardineria;
 import org.example.Modelo.Poda;
 import org.example.Modelo.Riego;
 import org.example.Modelo.Solicitante;
+import org.example.dao.ConexionBD;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
