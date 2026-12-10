@@ -10,6 +10,6 @@ module org.example.verdeurbano {
     exports org.example;
     exports org.example.verdeurbano;
     exports org.example.controlador;
-    exports org.example.dao;
+    exports org.example.DAO;
     exports org.example.Modelo;
 }
