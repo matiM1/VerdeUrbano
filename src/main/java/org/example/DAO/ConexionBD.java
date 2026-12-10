@@ -1,4 +1,4 @@
-package org.example.dao;
+package org.example.DAO;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -16,7 +16,7 @@ public class ConexionBD {
         try {
             return DriverManager.getConnection(URL,USER,PASSWORD);
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("No se pudo conectar a la base de datos.",e);
         }
 
     }

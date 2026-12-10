@@ -13,7 +13,7 @@ import org.example.Modelo.OrdenJardineria;
 import org.example.Modelo.Poda;
 import org.example.Modelo.Riego;
 import org.example.Modelo.Solicitante;
-import org.example.dao.OrdenJardineriaDAO;
+import org.example.DAO.OrdenJardineriaDAO;
 
 import java.util.ArrayList;
 import java.util.List;
