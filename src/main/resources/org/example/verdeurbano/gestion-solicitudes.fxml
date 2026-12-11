@@ -63,6 +63,7 @@
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="btnRegistrar" text="Registrar" onAction="#onRegistrar" styleClass="btn-registrar"/>
         <Button fx:id="btnEditar" text="Editar" onAction="#onEditar" styleClass="btn-editar"/>
+        <Button fx:id="btnAvanzar" text="Avanzar estado" onAction="#onAvanzarEstado" styleClass="btn-editar"/>
         <Button fx:id="btnEliminar" text="Eliminar" onAction="#onEliminar" styleClass="btn-eliminar"/>
     </HBox>
 

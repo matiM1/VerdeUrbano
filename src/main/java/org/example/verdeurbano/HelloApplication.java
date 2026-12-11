@@ -12,7 +12,7 @@ public class HelloApplication extends Application {
     public void start(Stage stage) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("gestion-solicitudes.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 960, 620);
-        stage.setTitle("VerdeUrbano — Gestión de Solicitudes");
+        stage.setTitle("VerdeUrbano  Gestión de Solicitudes");
         stage.setScene(scene);
         stage.show();
     }

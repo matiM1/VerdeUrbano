@@ -1,72 +1,84 @@
 package org.example.Modelo;
 
 public abstract class OrdenJardineria {
-    private String codigo;
+    private final String codigo;          // inmutable: se asigna una sola vez
     private String descripcion;
     private int cantidadVisitas;
-    private String estado;
+    private EstadoSolicitud estado;
     private Solicitante solicitante;
 
-
-    public OrdenJardineria(String codigo, String descripcion, int cantidadVisitas,String estado, Solicitante solicitante) {
-        setCodigo(codigo);
+    protected OrdenJardineria(String codigo, String descripcion, int cantidadVisitas,
+                              EstadoSolicitud estado, Solicitante solicitante) {
+        this.codigo = Validador.codigoOrden(codigo);
         setDescripcion(descripcion);
         setCantidadVisitas(cantidadVisitas);
-        setEstado(estado);
+        if (estado == null) {
+            throw new ValidacionException("El estado no puede estar vacio");
+        }
+        this.estado = estado;
         setSolicitante(solicitante);
-
-    }
-
-    public OrdenJardineria() {
-
     }
 
     public String getCodigo() {
         return codigo;
     }
 
-    public void setCodigo(String codigo) {
-        this.codigo = codigo;
-    }
-
     public String getDescripcion() {
         return descripcion;
     }
 
-    public void setDescripcion(String descripcion) {
-        if (descripcion != null && !descripcion.isBlank()  ){this.descripcion = descripcion;}else {throw new IllegalArgumentException("La descripcion no debe estar vacia.");}
-
+    public final void setDescripcion(String descripcion) {
+        this.descripcion = Validador.texto(descripcion, "La descripción", 50);
     }
 
     public int getCantidadVisitas() {
         return cantidadVisitas;
     }
 
-    public void setCantidadVisitas(int cantidadVisitas) {
-        if (cantidadVisitas>=1 && 100>=cantidadVisitas){this.cantidadVisitas = cantidadVisitas;}else {throw new IllegalArgumentException("la cantidad de visitas debe estar entre 1 y 100:");}
-
+    public final void setCantidadVisitas(int cantidadVisitas) {
+        this.cantidadVisitas = Validador.entre(cantidadVisitas, 1, 100, "La cantidad de visitas");
     }
 
-    public String getEstado() {
+    public EstadoSolicitud getEstado() {
         return estado;
-    }
-
-    private  void setEstado(String estado) {
-        if (estado.equals("enProceso")||estado.equals("finalizada")){this.estado = estado;}else {this.estado = "pendiente";}
-
     }
 
     public Solicitante getSolicitante() {
         return solicitante;
     }
 
-    public void setSolicitante(Solicitante solicitante) {
-        if (solicitante!=null){this.solicitante = solicitante;}else {throw new IllegalArgumentException("el solicitante no puede estar vacio");}
+    public final void setSolicitante(Solicitante solicitante) {
+        if (solicitante == null) {
+            throw new ValidacionException("La solicitud debe tener un solicitante.");
+        }
+        this.solicitante = solicitante;
     }
 
-    public void AvanzarEstado(){
-        if(getEstado().equals("pendiente")){setEstado("enProceso");} else if (getEstado().equals("enProceso")) {setEstado("finalizada");}else {throw new IllegalArgumentException("La orden ya esta finalizada");}
+
+    public void avanzarEstado() {
+        this.estado = estado.siguiente();
+    }
+
+    public boolean estaFinalizada() {
+        return estado == EstadoSolicitud.FINALIZADA;
+    }
+
+    public boolean coincide(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return true;
+        }
+        String t = texto.trim().toLowerCase();
+        return codigo.toLowerCase().contains(t)
+                || solicitante.getCodigo().toLowerCase().contains(t)
+                || solicitante.getNombre().toLowerCase().contains(t);
+    }
+
+    public boolean coincide(String texto, String tipo) {
+        boolean tipoValido = tipo == null || "Todos".equalsIgnoreCase(tipo) || getTipo().equalsIgnoreCase(tipo);
+        return tipoValido && coincide(texto);
     }
 
     public abstract int calcularValor();
+
+    public abstract String getTipo();
 }

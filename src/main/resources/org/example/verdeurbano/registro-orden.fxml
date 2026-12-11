@@ -11,10 +11,9 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox styleClass="root-pane" spacing="12.0" prefWidth="540.0" prefHeight="600.0"
+<VBox styleClass="root-pane" spacing="12.0" prefWidth="560.0" prefHeight="720.0"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="org.example.controlador.RegistroOrdenController">
 
@@ -29,39 +28,36 @@
         <Label text="VerdeUrbano — Formulario de Solicitud" styleClass="header-title"/>
     </VBox>
 
-    <VBox spacing="12.0" VBox.vgrow="ALWAYS">
+    <VBox spacing="10.0" VBox.vgrow="ALWAYS">
         <padding>
             <Insets top="4.0" right="20.0" bottom="4.0" left="20.0"/>
         </padding>
+
 
         <GridPane hgap="10.0" vgap="10.0">
             <columnConstraints>
                 <ColumnConstraints minWidth="135.0" prefWidth="150.0"/>
                 <ColumnConstraints hgrow="ALWAYS"/>
             </columnConstraints>
-            <rowConstraints>
-                <RowConstraints vgrow="SOMETIMES"/>
-                <RowConstraints vgrow="SOMETIMES"/>
-                <RowConstraints vgrow="SOMETIMES"/>
-                <RowConstraints vgrow="SOMETIMES"/>
-                <RowConstraints vgrow="SOMETIMES"/>
-            </rowConstraints>
 
             <Label text="Código:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtCodigo" promptText="Ej: ORD-001" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <TextField fx:id="txtCodigo" promptText="Ej: JAR-0001" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
             <Label text="Descripción:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
             <TextField fx:id="txtDescripcion" promptText="Detalle del trabajo a realizar" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
             <Label text="Cantidad de visitas:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtCantidadVisitas" promptText="Ej: 2" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            <TextField fx:id="txtCantidadVisitas" promptText="Entre 1 y 100" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
             <Label text="Estado:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
             <ComboBox fx:id="cmbEstado" prefWidth="200.0" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-            <Label text="Tipo de orden:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <Label text="Tipo de solicitud:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
             <ComboBox fx:id="cmbTipoOrden" prefWidth="200.0" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
         </GridPane>
+
+
+        <Label text="Solicitante" styleClass="section-title"/>
 
         <fx:define>
             <ToggleGroup fx:id="grupoSolicitante"/>
@@ -79,44 +75,51 @@
                 <ColumnConstraints minWidth="135.0" prefWidth="150.0"/>
                 <ColumnConstraints hgrow="ALWAYS"/>
             </columnConstraints>
-            <rowConstraints>
-                <RowConstraints vgrow="SOMETIMES"/>
-                <RowConstraints vgrow="SOMETIMES"/>
-                <RowConstraints vgrow="SOMETIMES"/>
-                <RowConstraints vgrow="SOMETIMES"/>
-            </rowConstraints>
 
-            <Label text="Solicitante:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <Label text="Elegir solicitante:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
             <ComboBox fx:id="cmbSolicitanteExistente" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
             <Label text="Código solicitante:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtCodigoSolicitante" promptText="Ej: SOL-01" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <TextField fx:id="txtCodigoSolicitante" promptText="Ej: ENT-0001" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
             <Label text="Nombre:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtNombreSolicitante" promptText="Nombre completo" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            <TextField fx:id="txtNombreSolicitante" promptText="Nombre ficticio" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
             <Label text="Correo:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
             <TextField fx:id="txtCorreoSolicitante" promptText="correo@ejemplo.com" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
         </GridPane>
 
+
+        <Label text="Datos de Poda" styleClass="section-title"/>
         <GridPane hgap="10.0" vgap="10.0">
             <columnConstraints>
                 <ColumnConstraints minWidth="135.0" prefWidth="150.0"/>
                 <ColumnConstraints hgrow="ALWAYS"/>
             </columnConstraints>
-            <rowConstraints>
-                <RowConstraints vgrow="SOMETIMES"/>
-                <RowConstraints vgrow="SOMETIMES"/>
-            </rowConstraints>
 
-            <Label fx:id="lblCampo1" text="Detalle 1:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtCampo1" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Plantas (1 - 500):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtPlantas" promptText="Ej: 10" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-            <Label fx:id="lblCampo2" text="Detalle 2:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtCampo2" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <Label text="Altura:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbAltura" prefWidth="200.0" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
         </GridPane>
 
-        <Label fx:id="lblMensajeError" text="" styleClass="status-label"/>
+
+        <Label text="Datos de Riego" styleClass="section-title"/>
+        <GridPane hgap="10.0" vgap="10.0">
+            <columnConstraints>
+                <ColumnConstraints minWidth="135.0" prefWidth="150.0"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <Label text="Sistema:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbSistema" prefWidth="200.0" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Sector:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbSector" prefWidth="200.0" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        </GridPane>
+
+        <Label fx:id="lblMensajeError" text="" wrapText="true" styleClass="error-label"/>
     </VBox>
 
     <HBox spacing="10.0" alignment="CENTER_RIGHT">

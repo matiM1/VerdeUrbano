@@ -1,47 +1,49 @@
 package org.example.Modelo;
 
-public class Poda extends  OrdenJardineria implements resumible{
+public class Poda extends OrdenJardineria implements resumible {
+    private static final int TARIFA_BAJA = 50;
+    private static final int TARIFA_ALTA = 150;
+
     private int plantas;
     private String altura;
 
-    public Poda(String codigo, String descripcion, int cantidadVisitas,String estado, Solicitante solicitante,int plantas, String altura) {
-        super(codigo, descripcion, cantidadVisitas,estado, solicitante);
+    public Poda(String codigo, String descripcion, int cantidadVisitas, EstadoSolicitud estado,
+                Solicitante solicitante, int plantas, String altura) {
+        super(codigo, descripcion, cantidadVisitas, estado, solicitante);
         setPlantas(plantas);
         setAltura(altura);
-    }
-
-    public Poda() {
     }
 
     public int getPlantas() {
         return plantas;
     }
 
-    public void setPlantas(int plantas) {
-        if (plantas>=1 && plantas<=500){this.plantas = plantas;}else {throw new IllegalArgumentException("el numero de plantas debe de estar entre 1 y 500");}
-
+    public final void setPlantas(int plantas) {
+        this.plantas = Validador.entre(plantas, 1, 500, "El número de plantas");
     }
 
     public String getAltura() {
         return altura;
     }
 
-    public void setAltura(String altura) {
-        if (altura != null && (altura.equals("baja") || altura.equals("alta"))){this.altura = altura;} else {throw new IllegalArgumentException("la altura debe ser baja o alta");}
-
+    public final void setAltura(String altura) {
+        this.altura = Validador.opcion(altura, "La altura", "baja", "alta");
     }
 
     @Override
     public int calcularValor() {
-        if (getAltura().equals("baja")){
-            return getCantidadVisitas()*getPlantas()*50;
-        } else {
-            return getCantidadVisitas()*getPlantas()*150;
-        }
+        int tarifa = altura.equals("alta") ? TARIFA_ALTA : TARIFA_BAJA;
+        return getCantidadVisitas() * plantas * tarifa;
+    }
+
+    @Override
+    public String getTipo() {
+        return "Poda";
     }
 
     @Override
     public String obtenerResumen() {
-        return "descripcion: "+getDescripcion()+" Plantas: "+getPlantas()+" Altura: "+getAltura()+" Cantidad de visitas: "+getCantidadVisitas();
+        return "Poda " + getCodigo() + ": " + getDescripcion() + " | " + plantas + " plantas, altura " + altura
+                + " | " + getCantidadVisitas() + " visita(s)";
     }
 }

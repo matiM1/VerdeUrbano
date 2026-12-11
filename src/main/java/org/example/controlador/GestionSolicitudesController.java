@@ -18,15 +18,12 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import org.example.DAO.RepositorioSolicitudes;
+import org.example.Modelo.ErrorBaseDatosException;
 import org.example.Modelo.OrdenJardineria;
-import org.example.Modelo.Poda;
-import org.example.Modelo.Riego;
-import org.example.Modelo.Solicitante;
-import org.example.DAO.OrdenJardineriaDAO;
+import org.example.Modelo.ValidacionException;
 
-import java.net.URL;
 import java.text.NumberFormat;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -59,11 +56,11 @@ public class GestionSolicitudesController {
     @FXML
     private Label lblEstado;
 
-    private final OrdenJardineriaDAO ordenDAO = new OrdenJardineriaDAO();
+    private final RepositorioSolicitudes repositorio = new RepositorioSolicitudes();
     private final ObservableList<OrdenJardineria> listaBase = FXCollections.observableArrayList();
     private FilteredList<OrdenJardineria> listaFiltrada;
 
-    private final NumberFormat formatoMoneda = NumberFormat.getCurrencyInstance(new Locale("es", "CL"));
+    private final NumberFormat formatoMoneda = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-CL"));
 
     @FXML
     public void initialize() {
@@ -78,17 +75,12 @@ public class GestionSolicitudesController {
     }
 
     private void configurarColumnas() {
-        colCodigo.setCellValueFactory(data ->
-                new SimpleStringProperty(nuloSeguro(data.getValue().getCodigo())));
-
-        colTipo.setCellValueFactory(data ->
-                new SimpleStringProperty(obtenerTipo(data.getValue())));
-
-        colSolicitante.setCellValueFactory(data ->
-                new SimpleStringProperty(formatearSolicitante(data.getValue().getSolicitante())));
-
+        colCodigo.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getCodigo()));
+        colTipo.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTipo()));
+        colSolicitante.setCellValueFactory(data -> new SimpleStringProperty(
+                data.getValue().getSolicitante().getCodigo() + " - " + data.getValue().getSolicitante().getNombre()));
         colEstado.setCellValueFactory(data ->
-                new SimpleStringProperty(formatearEstado(data.getValue().getEstado())));
+                new SimpleStringProperty(data.getValue().getEstado().getEtiqueta()));
 
         colEstado.setCellFactory(col -> new TableCell<>() {
             @Override
@@ -111,10 +103,8 @@ public class GestionSolicitudesController {
             }
         });
 
-        colValor.setCellValueFactory(data -> {
-            int valor = data.getValue().calcularValor();
-            return new SimpleStringProperty(formatoMoneda.format(valor));
-        });
+        colValor.setCellValueFactory(data ->
+                new SimpleStringProperty(formatoMoneda.format(data.getValue().calcularValor())));
     }
 
     private void configurarFiltros() {
@@ -127,41 +117,18 @@ public class GestionSolicitudesController {
     }
 
     private void aplicarFiltro() {
-        String texto = txtBuscar.getText() == null ? "" : txtBuscar.getText().trim().toLowerCase();
-        String tipoSeleccionado = cmbFiltroTipo.getValue();
-
-        listaFiltrada.setPredicate(orden -> {
-            if (orden == null) {
-                return false;
-            }
-
-            if (tipoSeleccionado != null && !"Todos".equalsIgnoreCase(tipoSeleccionado)) {
-                if (!obtenerTipo(orden).equalsIgnoreCase(tipoSeleccionado)) {
-                    return false;
-                }
-            }
-
-            if (texto.isEmpty()) {
-                return true;
-            }
-
-            String codigoOrden = nuloSeguro(orden.getCodigo()).toLowerCase();
-            Solicitante sol = orden.getSolicitante();
-            String codSol = sol != null ? nuloSeguro(sol.getCodigo()).toLowerCase() : "";
-            String nomSol = sol != null ? nuloSeguro(sol.getNombre()).toLowerCase() : "";
-
-            return codigoOrden.contains(texto) || codSol.contains(texto) || nomSol.contains(texto);
-        });
+        String texto = txtBuscar.getText();
+        String tipo = cmbFiltroTipo.getValue();
+        listaFiltrada.setPredicate(orden -> orden != null && orden.coincide(texto, tipo));
     }
 
     public void cargarSolicitudesDesdeBD() {
         try {
             lblEstado.setText("");
-            List<OrdenJardineria> datos = ordenDAO.Listar();
-            listaBase.setAll(datos);
+            listaBase.setAll(repositorio.listar());
             aplicarFiltro();
-        } catch (Exception e) {
-            lblEstado.setText("No se pudieron cargar las solicitudes desde la base de datos: " + e.getMessage());
+        } catch (RuntimeException e) {
+            lblEstado.setText("No se pudieron cargar las solicitudes: " + e.getMessage());
         }
     }
 
@@ -179,7 +146,35 @@ public class GestionSolicitudesController {
             mostrarAdvertencia("Sin selección", "Debes seleccionar una solicitud de la tabla para editarla.");
             return;
         }
+        if (seleccionada.estaFinalizada()) {
+            mostrarAdvertencia("Solicitud finalizada",
+                    "La solicitud " + seleccionada.getCodigo() + " está Finalizada y no puede editarse.");
+            return;
+        }
         abrirFormularioOrden(seleccionada, "Editar Solicitud — " + seleccionada.getCodigo());
+    }
+
+    @FXML
+    private void onAvanzarEstado() {
+        lblEstado.setText("");
+        OrdenJardineria seleccionada = tblSolicitudes.getSelectionModel().getSelectedItem();
+        if (seleccionada == null) {
+            mostrarAdvertencia("Sin selección", "Selecciona una solicitud para avanzar su estado.");
+            return;
+        }
+        if (seleccionada.estaFinalizada()) {
+            mostrarAdvertencia("Solicitud finalizada",
+                    "La solicitud " + seleccionada.getCodigo() + " ya está Finalizada y no puede avanzar.");
+            return;
+        }
+        try {
+            String nuevoEstado = seleccionada.getEstado().siguiente().getEtiqueta();
+            repositorio.avanzarEstado(seleccionada.getCodigo());
+            cargarSolicitudesDesdeBD();
+            lblEstado.setText("Solicitud " + seleccionada.getCodigo() + " ahora está: " + nuevoEstado + ".");
+        } catch (ValidacionException | ErrorBaseDatosException e) {
+            mostrarError("No se pudo avanzar el estado", e.getMessage());
+        }
     }
 
     @FXML
@@ -188,6 +183,11 @@ public class GestionSolicitudesController {
         OrdenJardineria seleccionada = tblSolicitudes.getSelectionModel().getSelectedItem();
         if (seleccionada == null) {
             mostrarAdvertencia("Sin selección", "Selecciona primero una solicitud para poder eliminarla.");
+            return;
+        }
+        if (seleccionada.estaFinalizada()) {
+            mostrarAdvertencia("Solicitud finalizada",
+                    "La solicitud " + seleccionada.getCodigo() + " está Finalizada y no puede eliminarse.");
             return;
         }
 
@@ -199,11 +199,11 @@ public class GestionSolicitudesController {
         Optional<ButtonType> resultado = confirmacion.showAndWait();
         if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
             try {
-                ordenDAO.eliminar(seleccionada.getCodigo());
+                repositorio.eliminar(seleccionada.getCodigo());
                 cargarSolicitudesDesdeBD();
                 lblEstado.setText("Solicitud " + seleccionada.getCodigo() + " eliminada correctamente.");
-            } catch (Exception e) {
-                mostrarError("Error al eliminar", "No se pudo eliminar la solicitud: " + e.getMessage());
+            } catch (ValidacionException | ErrorBaseDatosException e) {
+                mostrarError("Error al eliminar", e.getMessage());
             }
         }
     }
@@ -211,8 +211,7 @@ public class GestionSolicitudesController {
     private void abrirFormularioOrden(OrdenJardineria ordenEditar, String tituloVentana) {
         try {
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/org/example/verdeurbano/registro-orden.fxml")
-            );
+                    getClass().getResource("/org/example/verdeurbano/registro-orden.fxml"));
             Parent root = loader.load();
 
             RegistroOrdenController controller = loader.getController();
@@ -227,59 +226,11 @@ public class GestionSolicitudesController {
             if (tblSolicitudes.getScene() != null && tblSolicitudes.getScene().getWindow() != null) {
                 modal.initOwner(tblSolicitudes.getScene().getWindow());
             }
-
-            Scene scene = new Scene(root);
-            URL cssUrl = getClass().getResource("/org/example/verdeurbano/estilos.css");
-            if (cssUrl != null) {
-                scene.getStylesheets().add(cssUrl.toExternalForm());
-            }
-
-            modal.setScene(scene);
+            modal.setScene(new Scene(root));
             modal.showAndWait();
         } catch (Exception e) {
             mostrarError("Error al abrir formulario", "No se pudo abrir registro-orden.fxml: " + e.getMessage());
         }
-    }
-
-    private String obtenerTipo(OrdenJardineria orden) {
-        if (orden instanceof Poda) {
-            return "Poda";
-        }
-        if (orden instanceof Riego) {
-            return "Riego";
-        }
-        return "Orden";
-    }
-
-    private String formatearSolicitante(Solicitante sol) {
-        if (sol == null) {
-            return "";
-        }
-        String cod = nuloSeguro(sol.getCodigo()).trim();
-        String nom = nuloSeguro(sol.getNombre()).trim();
-        if (cod.isEmpty()) {
-            return nom;
-        }
-        if (nom.isEmpty()) {
-            return cod;
-        }
-        return cod + " - " + nom;
-    }
-
-    private String formatearEstado(String estado) {
-        if (estado == null || estado.isBlank()) {
-            return "Pendiente";
-        }
-        return switch (estado.trim()) {
-            case "pendiente", "Pendiente" -> "Pendiente";
-            case "enProceso", "En proceso", "En Proceso" -> "En proceso";
-            case "finalizada", "Finalizada" -> "Finalizada";
-            default -> estado;
-        };
-    }
-
-    private String nuloSeguro(String valor) {
-        return valor == null ? "" : valor;
     }
 
     private void mostrarAdvertencia(String titulo, String mensaje) {
