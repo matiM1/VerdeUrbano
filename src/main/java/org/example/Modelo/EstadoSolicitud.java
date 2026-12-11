@@ -29,7 +29,7 @@ public enum EstadoSolicitud {
         if (this == EN_PROCESO) {
             return FINALIZADA;
         }
-        throw new EstadoInvalidoException("La solicitud ya está Finalizada y no puede avanzar de estado");
+        throw new IllegalArgumentException("La solicitud ya está Finalizada y no puede avanzar de estado");
     }
 
     public static EstadoSolicitud desdeBd(String valor) {
@@ -38,7 +38,7 @@ public enum EstadoSolicitud {
                 return e;
             }
         }
-        throw new ValidacionException(valor);
+        throw new IllegalArgumentException(valor);
     }
 
     @Override

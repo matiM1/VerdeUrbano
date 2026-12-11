@@ -1,7 +1,5 @@
 package org.example.DAO;
 
-import org.example.Modelo.ErrorBaseDatosException;
-
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -17,7 +15,7 @@ public class ConexionBD {
         try {
             return DriverManager.getConnection(URL, USER, PASSWORD);
         } catch (SQLException e) {
-            throw new ErrorBaseDatosException("no se pudo conectar",e);
+            throw new IllegalArgumentException("no se pudo conectar",e);
         }
     }
     public static void cerrar(Connection cone) {

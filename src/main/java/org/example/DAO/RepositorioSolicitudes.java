@@ -1,11 +1,8 @@
 package org.example.DAO;
 
-import org.example.Modelo.CodigoDuplicadoException;
-import org.example.Modelo.EstadoInvalidoException;
 import org.example.Modelo.EstadoSolicitud;
 import org.example.Modelo.OrdenJardineria;
 import org.example.Modelo.Solicitante;
-import org.example.Modelo.ValidacionException;
 
 import java.util.List;
 
@@ -40,10 +37,10 @@ public class RepositorioSolicitudes {
 
     public void registrar(OrdenJardineria nueva, boolean solicitanteNuevo) {
         if (nueva.getEstado() != EstadoSolicitud.PENDIENTE) {
-            throw new EstadoInvalidoException("La solicitud tiene que iniciar en pendiente");
+            throw new IllegalArgumentException("La solicitud tiene que iniciar en pendiente");
         }
         if (ordenDAO.buscarPorCodigo(nueva.getCodigo()) != null) {
-            throw new CodigoDuplicadoException("Ya existe una solicitud con el código " + nueva.getCodigo() + ".");
+            throw new IllegalArgumentException("Ya existe una solicitud con el código " + nueva.getCodigo() + ".");
         }
         if (solicitanteNuevo) {
             validarSolicitanteNuevo(nueva.getSolicitante());
@@ -56,10 +53,10 @@ public class RepositorioSolicitudes {
         exigirNoFinalizada(guardada, "editarse");
 
         if (!guardada.getTipo().equals(editada.getTipo())) {
-            throw new ValidacionException("No se puede cambiar el tipo de una solicitud ya registrada.");
+            throw new IllegalArgumentException("No se puede cambiar el tipo de una solicitud ya registrada.");
         }
         if (guardada.getEstado() != editada.getEstado()) {
-            throw new EstadoInvalidoException("El estado solo cambia con el botón de avanzar estado.");
+            throw new IllegalArgumentException("El estado solo cambia con el botón de avanzar estado.");
         }
         if (solicitanteNuevo) {
             validarSolicitanteNuevo(editada.getSolicitante());
@@ -83,25 +80,25 @@ public class RepositorioSolicitudes {
     private OrdenJardineria obtenerGuardada(String codigo) {
         OrdenJardineria guardada = ordenDAO.buscarPorCodigo(codigo);
         if (guardada == null) {
-            throw new ValidacionException("La solicitud" + codigo + " ya no existe.");
+            throw new IllegalArgumentException("La solicitud" + codigo + " ya no existe.");
         }
         return guardada;
     }
 
     private void exigirNoFinalizada(OrdenJardineria orden, String accion) {
         if (orden.estaFinalizada()) {
-            throw new EstadoInvalidoException(
+            throw new IllegalArgumentException(
                     "La solicitud " + orden.getCodigo() + " está Finalizada y no puede " + accion );
         }
     }
 
     private void validarSolicitanteNuevo(Solicitante s) {
         if (solicitanteDAO.existe(s.getCodigo())) {
-            throw new CodigoDuplicadoException("Ya existe un solicitante con el código " + s.getCodigo()
+            throw new IllegalArgumentException("Ya existe un solicitante con el código " + s.getCodigo()
                     + ". Selecciónalo en 'Solicitante existente'.");
         }
         if (solicitanteDAO.existeCorreo(s.getCorreo())) {
-            throw new CodigoDuplicadoException("Ya existe un solicitante con el correo " + s.getCorreo() + ".");
+            throw new IllegalArgumentException("Ya existe un solicitante con el correo " + s.getCorreo() + ".");
         }
     }
 }

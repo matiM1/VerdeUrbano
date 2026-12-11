@@ -1,6 +1,5 @@
 package org.example.DAO;
 
-import org.example.Modelo.ErrorBaseDatosException;
 import org.example.Modelo.Solicitante;
 
 import java.sql.Connection;
@@ -23,7 +22,7 @@ public class SolicitanteDAOMySQL implements SolicitanteDAO {
                 lista.add(new Solicitante(rs.getString("Codigo"), rs.getString("nombre"), rs.getString("correo")));
             }
         } catch (SQLException e) {
-            throw new ErrorBaseDatosException("No se pudieron leer los solicitantes de la base de datos.", e);
+            throw new IllegalArgumentException("No se pudieron leer los solicitantes de la base de datos.", e);
         }
         return lista;
     }
@@ -33,7 +32,7 @@ public class SolicitanteDAOMySQL implements SolicitanteDAO {
         try (Connection con = ConexionBD.getConexion()) {
             return existe(con, codigo);
         } catch (SQLException e) {
-            throw new ErrorBaseDatosException("No se logro consultar el solicitante " + codigo + ".", e);
+            throw new IllegalArgumentException("No se logro consultar el solicitante " + codigo + ".", e);
         }
     }
 
@@ -47,7 +46,7 @@ public class SolicitanteDAOMySQL implements SolicitanteDAO {
                 return rs.next();
             }
         } catch (SQLException e) {
-            throw new ErrorBaseDatosException("No se pudo consultar el correo del solicitante", e);
+            throw new IllegalArgumentException("No se pudo consultar el correo del solicitante", e);
         }
     }
     static boolean existe(Connection con, String codigo) throws SQLException {

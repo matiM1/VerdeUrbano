@@ -13,7 +13,7 @@ public abstract class OrdenJardineria {
         setDescripcion(descripcion);
         setCantidadVisitas(cantidadVisitas);
         if (estado == null) {
-            throw new ValidacionException("El estado no puede estar vacio");
+            throw new IllegalArgumentException("El estado no puede estar vacio");
         }
         this.estado = estado;
         setSolicitante(solicitante);
@@ -49,7 +49,7 @@ public abstract class OrdenJardineria {
 
     public final void setSolicitante(Solicitante solicitante) {
         if (solicitante == null) {
-            throw new ValidacionException("La solicitud debe tener un solicitante.");
+            throw new IllegalArgumentException("La solicitud debe tener un solicitante.");
         }
         this.solicitante = solicitante;
     }
@@ -68,8 +68,7 @@ public abstract class OrdenJardineria {
             return true;
         }
         String t = texto.trim().toLowerCase();
-        return codigo.toLowerCase().contains(t)
-                || solicitante.getCodigo().toLowerCase().contains(t)
+        return codigo.toLowerCase().contains(t) || solicitante.getCodigo().toLowerCase().contains(t)
                 || solicitante.getNombre().toLowerCase().contains(t);
     }
 

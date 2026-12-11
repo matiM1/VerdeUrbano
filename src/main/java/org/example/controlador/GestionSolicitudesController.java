@@ -19,9 +19,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.DAO.RepositorioSolicitudes;
-import org.example.Modelo.ErrorBaseDatosException;
 import org.example.Modelo.OrdenJardineria;
-import org.example.Modelo.ValidacionException;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -172,7 +170,7 @@ public class GestionSolicitudesController {
             repositorio.avanzarEstado(seleccionada.getCodigo());
             cargarSolicitudesDesdeBD();
             lblEstado.setText("Solicitud " + seleccionada.getCodigo() + " ahora está: " + nuevoEstado + ".");
-        } catch (ValidacionException | ErrorBaseDatosException e) {
+        } catch (Exception e) {
             mostrarError("No se pudo avanzar el estado", e.getMessage());
         }
     }
@@ -202,7 +200,7 @@ public class GestionSolicitudesController {
                 repositorio.eliminar(seleccionada.getCodigo());
                 cargarSolicitudesDesdeBD();
                 lblEstado.setText("Solicitud " + seleccionada.getCodigo() + " eliminada correctamente.");
-            } catch (ValidacionException | ErrorBaseDatosException e) {
+            } catch (Exception e) {
                 mostrarError("Error al eliminar", e.getMessage());
             }
         }

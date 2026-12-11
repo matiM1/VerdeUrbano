@@ -1,6 +1,5 @@
 package org.example.DAO;
 
-import org.example.Modelo.ErrorBaseDatosException;
 import org.example.Modelo.EstadoSolicitud;
 import org.example.Modelo.OrdenJardineria;
 import org.example.Modelo.Poda;
@@ -49,7 +48,7 @@ public class OrdenDAOMySQL implements OrdenDAO {
 
             }
         } catch (SQLException e) {
-            throw new ErrorBaseDatosException("No se pudieron leer las solicitudes de la base de datos.", e);
+            throw new IllegalArgumentException("No se pudieron leer las solicitudes de la base de datos.", e);
         }
         return lista;
     }
@@ -84,11 +83,11 @@ public class OrdenDAOMySQL implements OrdenDAO {
                         return new Riego(codigos, descripcion, visitas, estado, solicitante,
                                 rs.getString("sistema"), rs.getString("sector"));
                     }
-                    throw new ErrorBaseDatosException("no se logro");}
+                    throw new IllegalArgumentException("no se logro");}
                 return null;
             }
         } catch (SQLException e) {
-            throw new ErrorBaseDatosException("No se pudo consultar la solicitud" + codigo+ e);
+            throw new IllegalArgumentException("No se pudo consultar la solicitud" + codigo+ e);
         }
     }
 
@@ -187,7 +186,7 @@ public class OrdenDAOMySQL implements OrdenDAO {
             cone.commit();
         } catch (SQLException e) {
             ConexionBD.deshacer(cone);
-            throw errorDeEscritura("No se pudo actualizar la solicitud " + orden.getCodigo() + ".", e);
+            throw new IllegalArgumentException("No se pudo actualizar la solicitud " + orden.getCodigo() + ".", e);
         } catch (RuntimeException e) {
             ConexionBD.deshacer(cone);
             throw e;
@@ -206,7 +205,7 @@ public class OrdenDAOMySQL implements OrdenDAO {
             pstm.setString(2, codigo);
             exigirFilas(pstm.executeUpdate(), codigo);
         } catch (SQLException e) {
-            throw errorDeEscritura("No se logro actualizar el estado " + codigo, e);
+            throw new IllegalArgumentException("No se logro actualizar el estado " + codigo, e);
         }
     }
 
@@ -219,24 +218,24 @@ public class OrdenDAOMySQL implements OrdenDAO {
             pstm.setString(1, codigo);
             exigirFilas(pstm.executeUpdate(), codigo);
         } catch (SQLException e) {
-            throw errorDeEscritura("no se pudo eliminar" + codigo + ".", e);
+            throw new IllegalArgumentException("no se pudo eliminar" + codigo + ".", e);
         }
     }
 
 
     private void exigirFilas(int filasAfectadas, String codigo) {
         if (filasAfectadas == 0) {
-            throw new ErrorBaseDatosException(
+            throw new IllegalArgumentException(
                     "No se encontró la solicitud " + codigo + " en la base de datos (¿fue eliminada?).");
         }
     }
 
-    private ErrorBaseDatosException errorDeEscritura(String accion, SQLException e) {
+    private IllegalArgumentException errorDeEscritura(String accion, SQLException e) {
         String estadoSql = e.getSQLState();
         if (estadoSql != null && estadoSql.startsWith("23")) {
-            return new ErrorBaseDatosException(accion
+            return new IllegalArgumentException(accion
                     + " Algún dato ya existe (código o correo repetido) o incumple una restricción de la base.", e);
         }
-        return new ErrorBaseDatosException(accion + " Revisa la conexión con la base de datos.", e);
+        return new IllegalArgumentException(accion + " Revisa la conexión con la base de datos.", e);
     }
 }

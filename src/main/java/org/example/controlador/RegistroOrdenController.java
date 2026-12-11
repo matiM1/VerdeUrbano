@@ -9,13 +9,11 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.example.DAO.RepositorioSolicitudes;
-import org.example.Modelo.ErrorBaseDatosException;
 import org.example.Modelo.EstadoSolicitud;
 import org.example.Modelo.OrdenJardineria;
 import org.example.Modelo.Poda;
 import org.example.Modelo.Riego;
 import org.example.Modelo.Solicitante;
-import org.example.Modelo.ValidacionException;
 
 public class RegistroOrdenController {
 
@@ -140,7 +138,7 @@ public class RegistroOrdenController {
         actualizarModoSolicitante();
     }
 
-    // RF6: solo se habilitan los campos del tipo elegido
+
     private void configurarCamposPorTipo(String tipo) {
         lblMensajeError.setText("");
         boolean esPoda = "Poda".equals(tipo);
@@ -196,7 +194,7 @@ public class RegistroOrdenController {
                 onGuardadoExitoso.run();
             }
             cerrarVentana();
-        } catch (ValidacionException | ErrorBaseDatosException e) {
+        } catch (Exception e) {
             lblMensajeError.setText(e.getMessage());
         }
     }
@@ -210,7 +208,7 @@ public class RegistroOrdenController {
         if (!solicitanteNuevo) {
             Solicitante seleccionado = cmbSolicitanteExistente.getValue();
             if (seleccionado == null) {
-                throw new ValidacionException("Seleccione un solicitante existente o elija Solicitante nuevo.");
+                throw new IllegalArgumentException("Seleccione un solicitante existente o elija Solicitante nuevo.");
             }
             return seleccionado;
         }
@@ -236,8 +234,8 @@ public class RegistroOrdenController {
     private int leerEntero(String texto, String mensajeError) {
         try {
             return Integer.parseInt(texto == null ? "" : texto.trim());
-        } catch (NumberFormatException e) {
-            throw new ValidacionException(mensajeError);
+        } catch (Exception e) {
+            throw new IllegalArgumentException(mensajeError);
         }
     }
 
